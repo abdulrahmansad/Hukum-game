@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hukum – The Card Game</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+ </head>
+ <body>
+
+  <!-- ════════════════════════════════════════
+       SCREEN 1: JOIN / CREATE ROOM
+  ════════════════════════════════════════ -->
+  <div id="screen-lobby" class="screen active">
+
+    <div class="lobby-bg-pattern"></div>
+
+    <div class="lobby-card">
+      <div class="lobby-suit-row">♠ ♥ ♣ ♦</div>
+      <h1 class="game-title">HUKUM</h1>
+      <p class="game-subtitle">The Classic South Asian Card Game</p>
+
+      <div class="divider"><span>▸ Enter Your Name ◂</span></div>
+
+      <input
+        type="text"
+        id="input-player-name"
+        class="text-input"
+        placeholder="Your Name"
+        maxlength="16"
+      />
+
+      <div class="divider"><span>▸ Choose Action ◂</span></div>
+
+      <!-- CREATE ROOM -->
+      <button class="btn btn-primary" id="btn-create-room">
+        ✦ Create New Room
+      </button>
+
+      <!-- JOIN ROOM -->
+      <div class="join-row">
+        <input
+          type="text"
+          id="input-room-code"
+          class="text-input code-input"
+          placeholder="Room Code (e.g. AB12)"
+          maxlength="6"
+        />
+        <button class="btn btn-secondary" id="btn-join-room">
+          Join →
+        </button>
+      </div>
+
+      <p class="lobby-note">
+        Room codes are 4–6 characters. Share with friends to play together.
+      </p>
+    </div>
+
+  </div><!-- /screen-lobby -->
+
+
+  <!-- ════════════════════════════════════════
+       SCREEN 2: GAME TABLE
+  ════════════════════════════════════════ -->
+  <div id="screen-table" class="screen">
+
+    <!-- Top bar: room info -->
+    <header class="table-header">
+      <div class="header-left">
+        <span class="room-label">Room:</span>
+        <span id="display-room-code" class="room-code-badge">----</span>
+      </div>
+      <div class="header-center">
+        <span class="game-title-small">HUKUM</span>
+      </div>
+      <div class="header-right">
+        <span id="display-phase" class="phase-badge">Waiting for players…</span>
+        <button class="btn-settings" id="btn-settings" title="Settings">⚙</button>
+      </div>
+    </header>
+
+    <!-- Score bar -->
+    <div class="score-bar">
+      <div class="score-team" id="score-team-tb">
+        <span class="team-label">⬆ Top / Bottom</span>
+        <span class="team-score" id="score-tb">0</span>
+      </div>
+      <div class="score-divider">vs</div>
+      <div class="score-team" id="score-team-lr">
+        <span class="team-label">Left / Right ⮕</span>
+        <span class="team-score" id="score-lr">0</span>
+      </div>
+    </div>
+
+    <!-- ── THE TABLE ── -->
+    <div class="table-area">
+
+      <!-- Felt surface -->
+      <div class="felt">
+
+        <!-- CENTER: deck / played cards / status -->
+        <div class="center-zone">
+          <div id="center-deck" class="deck-stack">
+            <div class="card-back"></div>
+            <div class="card-back offset1"></div>
+            <div class="card-back offset2"></div>
+          </div>
+          <div id="center-message" class="center-message">Waiting for all players…</div>
+        </div>
+
+        <!-- SEAT: TOP (Player across) -->
+        <div class="seat seat-top" id="seat-top">
+          <div class="seat-avatar">
+            <span class="seat-icon">👤</span>
+            <span class="seat-name" id="name-top">Empty</span>
+            <span class="seat-status" id="status-top">—</span>
+          </div>
+          <!-- opponent's hand (face-down) -->
+          <div class="opponent-hand" id="hand-top"></div>
+          <!-- played card area -->
+          <div class="play-zone" id="play-top"></div>
+        </div>
+
+        <!-- SEAT: LEFT -->
+        <div class="seat seat-left" id="seat-left">
+          <div class="seat-avatar vertical">
+            <span class="seat-icon">👤</span>
+            <span class="seat-name" id="name-left">Empty</span>
+            <span class="seat-status" id="status-left">—</span>
+          </div>
+          <div class="opponent-hand hand-vertical" id="hand-left"></div>
+          <div class="play-zone" id="play-left"></div>
+        </div>
+
+        <!-- SEAT: RIGHT -->
+        <div class="seat seat-right" id="seat-right">
+          <div class="seat-avatar vertical">
+            <span class="seat-icon">👤</span>
+            <span class="seat-name" id="name-right">Empty</span>
+            <span class="seat-status" id="status-right">—</span>
+          </div>
+          <div class="opponent-hand hand-vertical" id="hand-right"></div>
+          <div class="play-zone" id="play-right"></div>
+        </div>
+
+        <!-- SEAT: BOTTOM (Local player) -->
+        <div class="seat seat-bottom" id="seat-bottom">
+          <div class="play-zone" id="play-bottom"></div>
+          <!-- player's actual hand -->
+          <div class="player-hand" id="hand-bottom"></div>
+          <div class="seat-avatar bottom-avatar">
+            <span class="seat-icon">👤</span>
+            <span class="seat-name" id="name-bottom">You</span>
+            <span class="seat-status" id="status-bottom">—</span>
+          </div>
+        </div>
+
+        <!-- Team highlight lines -->
+        <div class="team-line team-line-tb"></div>
+        <div class="team-line team-line-lr"></div>
+
+      </div><!-- /felt -->
+
+      <!-- Seat-selection overlay (shown before game starts) -->
+      <div id="seat-overlay" class="seat-overlay">
+        <div class="seat-prompt">Choose a seat to sit down</div>
+
+        <button class="seat-pick-btn seat-pick-top"    data-seat="top"    id="pick-top">Sit Here ↑</button>
+        <button class="seat-pick-btn seat-pick-left"   data-seat="left"   id="pick-left">← Sit Here</button>
+        <button class="seat-pick-btn seat-pick-right"  data-seat="right"  id="pick-right">Sit Here →</button>
+        <button class="seat-pick-btn seat-pick-bottom" data-seat="bottom" id="pick-bottom">Sit Here ↓</button>
+      </div>
+
+    </div><!-- /table-area -->
+
+    <!-- Action bar (ready button, etc.) -->
+    <footer class="action-bar">
+      <div id="action-area">
+        <button class="btn btn-ready" id="btn-ready">✔ I'm Ready</button>
+        <button class="btn btn-secondary" id="btn-hide-cards" style="display:none">🙈 Hide My Cards</button>
+
+        <p class="action-hint" id="action-hint">Pick a seat first, then click Ready.</p>
+      </div>
+    </footer>
+
+    <!-- ════════════════════════════════════════
+       SHUFFLE & CUT OVERLAY
+  ════════════════════════════════════════ -->
+  <div id="shuffle-overlay" class="shuffle-overlay hidden">
+
+    <div class="shuffle-header">
+      <h2 class="zor-title" id="shuffle-title">Phase 2: Shuffle & Cut</h2>
+      <p class="zor-subtitle" id="shuffle-subtitle">Waiting…</p>
+    </div>
+
+    <div class="deck-display" id="deck-display">
+      <div class="big-deck-stack">
+        <div class="big-card-back"></div>
+        <div class="big-card-back s2"></div>
+        <div class="big-card-back s3"></div>
+      </div>
+      <p class="deck-count" id="deck-count">52 cards</p>
+    </div>
+
+    <!-- DEALER controls -->
+    <div id="dealer-controls" class="phase-controls hidden">
+      <p class="control-label">You are the Dealer. Shuffle the deck!</p>
+      <div class="shuffle-btn-row">
+        <button class="btn btn-primary" id="btn-shuffle">🔀 Shuffle  (<span id="shuffles-left">2</span> left)</button>
+        <button class="btn btn-ready"   id="btn-done-shuffle">✔ Done Shuffling</button>
+      </div>
+    </div>
+
+    <!-- PLAYER C controls (cut or tap) -->
+    <div id="cut-controls" class="phase-controls hidden">
+      <p class="control-label">You must Cut or Tap the deck.</p>
+      <div class="cut-btn-row">
+        <button class="btn btn-secondary" id="btn-tap">👋 Tap (no cut)</button>
+        <div class="cut-input-group">
+          <input type="number" id="input-cut-number" class="text-input cut-input"
+            placeholder="Cards to move (1–51)" min="1" max="51"/>
+          <button class="btn btn-primary" id="btn-cut">✂ Cut</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAP reveal panel (shown for 5 seconds) -->
+    <div id="tap-reveal-panel" class="tap-reveal hidden">
+      <p class="tap-reveal-title">⚠ Tap! Zor Winner's first 5 cards revealed:</p>
+      <div class="tap-reveal-cards" id="tap-reveal-cards"></div>
+      <div class="tap-timer-bar"><div class="tap-timer-fill" id="tap-timer-fill"></div></div>
+    </div>
+
+    <!-- Waiting message for others -->
+    <div id="shuffle-waiting" class="phase-controls hidden">
+      <p class="control-label" id="shuffle-wait-text">Waiting…</p>
+    </div>
+
+  </div>
+
+  </div><!-- /screen-table -->
+
+
+  <!-- ════════════════════════════════════════
+       GLOBAL TOAST / NOTIFICATION
+  ════════════════════════════════════════ -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ════════════════════════════════════════
+       ZOR OVERLAY (shown over the table)
+  ════════════════════════════════════════ -->
+  <div id="zor-overlay" class="zor-overlay hidden">
+
+    <div class="zor-header">
+      <h2 class="zor-title">⚔ ZOR — Pick a Card!</h2>
+      <p class="zor-subtitle" id="zor-subtitle">Each player picks one card. Highest card wins!</p>
+    </div>
+
+    <!-- 52 cards will be injected here by JS -->
+    <div class="zor-cards-area" id="zor-cards-area"></div>
+
+    <!-- Results panel (hidden until all 4 pick) -->
+    <div class="zor-result hidden" id="zor-result">
+      <div class="zor-winner-banner" id="zor-winner-banner"></div>
+      <div class="zor-picked-cards" id="zor-picked-cards"></div>
+    </div>
+
+  </div>
+
+  <!-- ══ DEAL STATUS BAR ══ -->
+  <div id="deal-status" class="deal-status hidden"></div>
+
+  <!-- ══ RANG OVERLAY (Z only — timing choice + suit picker) ══ -->
+  <div id="rang-overlay" class="rang-overlay hidden">
+    <div class="rang-box">
+      <h2 class="zor-title">🃏 Choose Rang (Trump)</h2>
+      <p class="zor-subtitle" id="rang-subtitle">Choose when to pick Rang:</p>
+      <div class="rang-first5-row" id="rang-first5"></div>
+
+      <div id="rang-options" class="rang-options">
+        <button class="btn btn-primary rang-opt-btn" id="rang-now-btn">✅ Choose Rang NOW</button>
+        <button class="btn btn-secondary rang-opt-btn" id="rang-partner-btn">👀 See Partner's 5 Cards First</button>
+        <button class="btn btn-secondary rang-opt-btn" id="rang-own-btn">👀 See My Last 4 Cards First</button>
+        <button class="rang-reject-btn" id="rang-reject-btn" style="display:none">❌ Reject Hand</button>
+      </div>
+
+      <div id="rang-suit-picker" class="rang-suit-picker hidden">
+        <p class="control-label" id="rang-pick-subtitle">Pick the Rang (trump suit):</p>
+        <div class="rang-suit-row">
+          <button class="rang-suit-btn red"   data-suit="♥">♥<span>Hearts</span></button>
+          <button class="rang-suit-btn red"   data-suit="♦">♦<span>Diamonds</span></button>
+          <button class="rang-suit-btn black" data-suit="♠">♠<span>Spades</span></button>
+          <button class="rang-suit-btn black" data-suit="♣">♣<span>Clubs</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CENTRAL REVEAL POPUP (shown to all 4 players) ══ -->
+  <div id="reveal-popup" class="reveal-popup hidden">
+    <p id="reveal-popup-title" class="reveal-popup-title"></p>
+    <div id="reveal-popup-cards" class="reveal-popup-cards"></div>
+    <div class="reveal-timer-bar">
+      <div id="reveal-popup-timer" class="reveal-timer-fill"></div>
+    </div>
+  </div>
+
+  <!-- ══ RANG BANNER (on table after rang chosen) ══ -->
+  <div id="rang-banner" class="rang-banner hidden"></div>
+
+
+
+
+  <!-- ══ TEAM NAME OVERLAY ══ -->
+  <div id="team-name-overlay" class="team-name-overlay hidden">
+    <div class="team-name-box">
+      <div class="team-name-suits">♠ ♥ ♣ ♦</div>
+      <h2 class="team-name-title">Your Team</h2>
+      <p class="team-name-label" id="team-name-label">Name your team:</p>
+      <input
+        type="text"
+        id="team-name-input"
+        class="text-input team-name-input"
+        placeholder="e.g. The Kings, Team Fire…"
+        maxlength="20"
+      />
+      <div class="team-name-btn-row">
+        <button class="btn btn-primary" id="team-name-submit">✔ Set Name</button>
+        <button class="btn btn-secondary" id="team-name-skip">Skip</button>
+      </div>
+      <p class="team-name-note">Both teammates see this. First to submit wins!</p>
+    </div>
+  </div>
+
+
+  <!-- ══ REDEAL REQUEST POPUP (shown to other 3 players) ══ -->
+  <div id="redeal-popup" class="redeal-popup hidden">
+    <div class="redeal-popup-box">
+      <div class="redeal-popup-icon">🔄</div>
+      <h2 class="redeal-popup-title">Redeal Requested</h2>
+      <p class="redeal-popup-msg">
+        <strong id="redeal-popup-dealer">Dealer</strong> wants to redeal the cards.
+        Do you approve?
+      </p>
+      <p class="redeal-popup-note">All 3 players must approve. Any rejection cancels it.</p>
+      <div class="redeal-popup-btns">
+        <button class="btn btn-primary" id="redeal-approve">✔ Approve</button>
+        <button class="btn btn-danger"  id="redeal-reject">✖ Reject</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══ SETTINGS PANEL ══ -->
+  <div id="settings-panel" class="settings-panel hidden">
+    <div class="settings-box">
+      <div class="settings-header">
+        <span class="settings-title">⚙ Settings</span>
+        <button class="settings-close" id="btn-settings-close">✕</button>
+      </div>
+      <div class="settings-body">
+
+        <button class="btn btn-trick-refresh settings-btn" id="btn-sync-screen">🔄 Sync My Screen</button>
+        <p class="settings-hint">If you are stuck — click this. If you already played a card this trick, that same card will be re-submitted. If you haven't played yet, your cards will be re-enabled so you can play.</p>
+
+        <div class="settings-divider"></div>
+
+        <button class="btn btn-redeal settings-btn" id="btn-request-redeal">🔄 Request Redeal</button>
+        <p class="settings-hint" id="redeal-hint">Only the Dealer can request. Available before the first trick is played.</p>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SCREENSHOT BLOCK OVERLAY ══ -->
+
+
+  <!-- Firebase SDK (v9 compat build so we can use simple syntax) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <!-- Your game logic -->
+  <script src="app.js"></script>
+ </body>
+</html>
